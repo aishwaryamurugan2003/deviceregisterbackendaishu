@@ -1,0 +1,23 @@
+version: '1.0'
+name: 'device-registration'
+
+services:
+  database:
+    container_name: device-registration
+    image: mysql:8.2
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: somepwd
+      MYSQL_DATABASE: ${DATABASE_NAME:-device}
+      MYSQL_USER: ${DATABASE_USERNAME:-kaatru}
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD:-somerandom}
+    volumes:
+          - mysql-docker:/var/lib/mysql
+          - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3306:3306"
+
+volumes:
+  mysql-docker:
+      driver: local
+
