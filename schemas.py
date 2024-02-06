@@ -10,7 +10,7 @@ class Wifi(BaseModel):
 class CreateGroup(BaseModel):
     id: str
     name:Optional[str] = None
-    status: Optional[bool] = None
+    status: bool
     server:Optional[str] = None
     mqtt_topic:Optional[str] = None
     db:Optional[str] = None    
@@ -52,6 +52,10 @@ class UpdateSensorGroup(BaseModel):
     id: str
     newId: Optional[str] = None
     label:Optional[str] = None
+    
+class AddDeviceToGroup(BaseModel):
+    id:str
+    devices:list[str] 
        
 
 

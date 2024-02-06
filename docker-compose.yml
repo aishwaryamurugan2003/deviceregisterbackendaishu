@@ -12,12 +12,8 @@ services:
       MYSQL_USER: ${DATABASE_USERNAME:-kaatru}
       MYSQL_PASSWORD: ${DATABASE_PASSWORD:-somerandom}
     volumes:
-          - mysql-docker:/var/lib/mysql
           - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - "3306:3306"
 
-volumes:
-  mysql-docker:
-      driver: local
 
