@@ -27,6 +27,11 @@ class SQLQuery(enum.Enum):
     UPDATE_SENSOR_GROUP = "update_sensor_group",
     DELETE_SENSOR_GROUP = "delete_sensor_group", 
     ADD_DEVICE_TOGROUP = 'add_device_toGroup',
+    ADD_NODE_SERVER = 'create_node_server',
+    UPDATE_NODE_SERVER = 'update_node_server',
+    GET_LAST_NODE_ID = 'get_last_node_id',
+    GET_ALL_SERVERS = 'get_all_servers',
+    VERIFY_NODE_SERVER = 'get_node_server'
 
 
 class SQLFactory:
@@ -44,6 +49,10 @@ class SQLFactory:
         elif q == SQLQuery.GET_ALL_WIFI:
             return f"""
             select * from wifi ;
+            """
+        elif q == SQLQuery.GET_ALL_SERVERS:
+            return f"""
+            select * from node_server ;
             """
         elif q == SQLQuery.ADD_WIFI:
             fields = ["ssid","password"]
@@ -160,6 +169,25 @@ class SQLFactory:
                 LatestSensor ls ON ls.id = sd.id AND ls.row_num = 1
             LIMIT 1 
             """
+        elif q == SQLQuery.VERIFY_NODE_SERVER:
+            return f"""
+            WITH LatestGroup AS (
+            SELECT
+                lg.*,
+                ROW_NUMBER() OVER (ORDER BY lg.ts DESC) AS row_num
+            FROM
+                fact_device_group lg
+            WHERE
+                lg.device = '{data.get('id')}'
+            )
+            SELECT 
+                sd.*
+            FROM
+                device_group sd
+            INNER JOIN
+                LatestGroup lg ON lg.device_group = sd.id AND lg.row_num = 1
+            LIMIT 1 
+            """
         elif q == SQLQuery.GET_LATEST_SENSOR_DATA:
             return f"""
             WITH LatestSensor AS (
@@ -181,7 +209,7 @@ class SQLFactory:
         elif q == SQLQuery.ADD_FACT_GROUP_DEVICE:
             print(data['group'])
             group_value = data.get('group') if data.get('group') is not None else 'NULL'
-            wifi_value = data.get('wifi') if data.get('wifi') is not None else '1000000000'
+            wifi_value = data.get('wifi') if data.get('wifi') is not None else 1
             return f"""
             INSERT INTO fact_device_group (wifi,device,device_group) 
                 VALUES ({wifi_value},'{data.get('id')}','{group_value}')
@@ -208,4 +236,21 @@ class SQLFactory:
             UPDATE sensor_groups
             SET id = '{data.get('newId')}', label = '{data.get('label')}'
             where id = '{data.get('id')}'
+            """
+        elif q == SQLQuery.ADD_NODE_SERVER:
+            return f"""
+            INSERT INTO node_server (id, server)
+            values (
+            '{data.get('id')}',
+            '{data.get('server')}')
+            """
+        elif q == SQLQuery.UPDATE_NODE_SERVER:
+            return f"""
+            UPDATE node_server
+            SET server = '{data.get('server')}'
+            where id = '{data.get('id')}'
+            """
+        elif q == SQLQuery.GET_LAST_NODE_ID:
+            return f"""
+            SELECT * from node_server order by ts desc limit 1 
             """

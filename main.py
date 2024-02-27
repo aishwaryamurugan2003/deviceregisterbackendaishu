@@ -6,6 +6,8 @@ from sqlalchemy import text
 from router.device import router as DeviceRouter
 from router.sensors import router as SensorRouter
 from router.group import router as GroupRouter
+from router.server import router as ServerRouter
+from router.verify import router as VerifyRouter
 
 
 Base.metadata.create_all(bind=engine)
@@ -28,6 +30,9 @@ def read_root():
 app.include_router(DeviceRouter)
 app.include_router(SensorRouter)
 app.include_router(GroupRouter)
+app.include_router(ServerRouter)
+app.include_router(VerifyRouter)
+
 
 
 @app.on_event('startup')

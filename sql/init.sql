@@ -1,4 +1,4 @@
-  CREATE TABLE `device` (
+CREATE TABLE `device` (
   `id` varchar(255) PRIMARY KEY,
   `mac_address` varchar(255),
   `ts`  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -11,6 +11,12 @@ CREATE TABLE `device_group` (
   `server` varchar(255),
   `mqtt_topic` varchar(255),
   `db` varchar(255),
+  `ts`  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE `node_server` (
+  `id` varchar(255) PRIMARY KEY,
+  `server` varchar(255),
   `ts`  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -49,6 +55,8 @@ CREATE TABLE `sensor_brands` (
   `ts`  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE `device_group` ADD FOREIGN KEY (`server`) REFERENCES `node_server` (`id`);
+
 ALTER TABLE `fact_device_group` ADD FOREIGN KEY (`device`) REFERENCES `device` (`id`);
 
 ALTER TABLE `fact_device_group` ADD FOREIGN KEY (`device_group`) REFERENCES `device_group` (`id`);
@@ -78,35 +86,20 @@ insert into sensor_groups (id, label) values
 ('SNSG','Stationary_Board'),
 ('SNLG','Left_Mirror_Board');
 
-insert into device (id,mac_address) values ('SGTESTREGISTER','ASDF:34L:AIOQ:239');
+-- insert into device (id,mac_address) values ('SGTESTREGISTER','ASDF:34L:AIOQ:239');
 
-INSERT INTO `device_group` (id, name , status, server, mqtt_topic, db) VALUES ('GROUP','GURURGRAM',0,"NODE.KAAATRU.ORG","PROD/CHN/+/SEN","ADMIN");
+insert into node_server (id,server) values ('NULL','NULL');
+
+-- insert into node_server (id,server) values ('NR1','node.kaatru.org');
+
 
 INSERT INTO `device_group` (id, name , status, server, mqtt_topic, db) VALUES ('NULL','NULL',0,"NULL","NULL","NULL");
 
-INSERT INTO wifi (id) values (1);
+-- INSERT INTO `device_group` (id, name , status, server, mqtt_topic, db) VALUES ('GROUP','GURURGRAM',0,"NR1","PROD/CHN/+/SEN","ADMIN");
 
 
-INSERT INTO wifi (ssid , password) values ('SG1','password123#');
+INSERT INTO wifi (id,ssid,password) values (1,'NULL','NULL');
 
 
-insert into sensor_brands (id,label) values ('SENSIRON','SEN55');
+-- INSERT INTO wifi (ssid , password) values ('SG1','password123#');
 
-insert into sensor_brands (id,label) values ('KAATRU','DHT');
-
-insert into sensor_details (sensor_group, device, sensor_id, brand) values 
-('ACC','SG1','ACC001','SENSIRON'),
-('GPS','SG1','GPS001','KAATRU'),
-('SUN','SG1','SUN001','KAATRU'),
-('ADP','SG1','ADP001','KAATRU'),
-('ANT','SG1','ANT001','KAATRU'),
-('DBT','SG1','DBT001','NULL'),
-('DON','SG1','DON001','NULL'),
-('FAN','SG1','FAN002','NULL'),
-('PMD','SG1','PMD3231','NULL'),
-('PMS','SG1','PMS2341','NULL'),
-('PWR','SG1','PWR2904','KAATRU'),
-('UPS','SG1','UPS2312','NULL'),
-('SNMG','SG1','SNMG2341','NULL'),
-('SNSG','SG1','SNSG231','KAATRU'),
-('SNLG','SG1','SNLG98','KAATRU');

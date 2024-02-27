@@ -13,7 +13,9 @@ class CreateGroup(BaseModel):
     status: bool
     server:Optional[str] = None
     mqtt_topic:Optional[str] = None
-    db:Optional[str] = None    
+    db:Optional[str] = None   
+
+ 
     
 class Sensors(BaseModel):
     Accelerometer : Optional[str] = None
@@ -43,7 +45,10 @@ class DeviceRegister(BaseModel):
 class SensorBrand(BaseModel):
     id: str
     label: str
-    
+
+class NodeServer(BaseModel):
+    server: str
+        
 class SensorGroup(BaseModel):
     id:str
     label:str   

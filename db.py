@@ -2,7 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
-SQLALCHEMY_DATABASE_URL = "mysql+pymysql://kaatru:somerandom@localhost:3306/device"
+SQLALCHEMY_DATABASE_URL = "mysql+pymysql://test:test@localhost:3306/device-register"
 
 
 engine = create_engine(
