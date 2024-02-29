@@ -69,6 +69,22 @@ ALTER TABLE `sensor_details` ADD FOREIGN KEY (`sensor_group`) REFERENCES `sensor
 
 ALTER TABLE `sensor_details` ADD FOREIGN KEY (`brand`) REFERENCES `sensor_brands` (`id`);
 
+insert into sensor_groups (id, label) values
+('ACC','Accelerometer'),
+('GPS','Gyroscope'),
+('SUN','Sunlight'),
+('ADP','ADP'),
+('ANT','ANT'),
+('DBT','DBT'),
+('DON','Dongle'),
+('FAN','Fan'),
+('PMD','PM_DF_Robot'),
+('PMS','PM_SEN_55'),
+('PWR','Power_Module'),
+('UPS','UPS'),
+('SNMG','Mobile_Board'),
+('SNSG','Stationary_Board'),
+('SNLG','Left_Mirror_Board');
 
 insert into device  (id) value ('SG1');
 insert into device  (id) value ('SG2');
