@@ -31,7 +31,9 @@ class SQLQuery(enum.Enum):
     UPDATE_NODE_SERVER = 'update_node_server',
     GET_LAST_NODE_ID = 'get_last_node_id',
     GET_ALL_SERVERS = 'get_all_servers',
-    VERIFY_NODE_SERVER = 'get_node_server'
+    VERIFY_NODE_SERVER = 'get_node_server',
+    GET_ALL_SENSOR_BRANDS = 'get_all_sensor_brands',
+    GET_ALL_SENSOR_GROUPS = 'get_all_sensor_groups'
 
 
 class SQLFactory:
@@ -40,7 +42,6 @@ class SQLFactory:
         if q == SQLQuery.ADD_DEVICE:
             fields = ["id", "mac_address"]
             values = [data.get(field, None) for field in fields]
-            print(values)
             quoted_values = [f'"{value}"' if isinstance(value, str) else "NULL" for value in values]
             values_str = ', '.join(quoted_values)
             return f"""
@@ -53,6 +54,14 @@ class SQLFactory:
         elif q == SQLQuery.GET_ALL_SERVERS:
             return f"""
             select * from node_server ;
+            """
+        elif q == SQLQuery.GET_ALL_SENSOR_BRANDS:
+            return f"""
+            select * from sensor_brands ;
+            """
+        elif q == SQLQuery.GET_ALL_SENSOR_GROUPS:
+            return f"""
+            select * from sensor_groups ;
             """
         elif q == SQLQuery.ADD_WIFI:
             fields = ["ssid","password"]

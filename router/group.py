@@ -14,7 +14,7 @@ from datetime import datetime
 from utils import form_generic_response , format_nested_dict
 
 
-router = APIRouter()
+router = APIRouter(prefix="", tags=["group"])
 
 
 @router.post("/group", response_description="created group")

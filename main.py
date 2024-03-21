@@ -7,7 +7,7 @@ from router.device import router as DeviceRouter
 from router.sensors import router as SensorRouter
 from router.group import router as GroupRouter
 from router.server import router as ServerRouter
-from router.verify import router as VerifyRouter
+from router.wifi import router as WifiRouter
 
 
 Base.metadata.create_all(bind=engine)
@@ -31,7 +31,7 @@ app.include_router(DeviceRouter)
 app.include_router(SensorRouter)
 app.include_router(GroupRouter)
 app.include_router(ServerRouter)
-app.include_router(VerifyRouter)
+app.include_router(WifiRouter)
 
 
 

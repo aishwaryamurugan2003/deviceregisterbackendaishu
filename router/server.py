@@ -12,7 +12,7 @@ from services.sql_factory import SQLFactory , SQLQuery
 from utils import form_generic_response , format_nested_dict
 
 
-router = APIRouter()
+router = APIRouter(prefix="", tags=["servers"])
 
 
 @router.post("/server", response_description="added node server")
@@ -82,6 +82,26 @@ async def updateNodeServer(nodeId:str,node_server:NodeServer,db: Session = Depen
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="Something Went Wrong")
         db.commit()
         return json_compatible_item_data
+    except HTTPException :
+        raise
+    except IntegrityError as e:
+        error_message = str(e.orig)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail=error_message)
+    except Exception :
+        print(e)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+@router.get("/verify/device", response_description="verify device with server")
+async def addNodeServer(deviceId:str,nodeRed:str,db: Session = Depends(get_db)):
+    try:
+        get_node_server = SQLQuery.VERIFY_NODE_SERVER
+        node_server = SQLFactory.get_query(get_node_server,{"id":deviceId,"server":nodeRed})
+        db_res = db.execute(text(textwrap.shorten(node_server, 1e8)))
+        if db_res.rowcount == 0 :
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="Please check if device or nodered is registered")
+        if(nodeRed!=db_res.fetchone()[3]):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="Device is not having access to this server")
+        return {"message":"valid server"}
     except HTTPException :
         raise
     except IntegrityError as e:

@@ -12,46 +12,8 @@ from services.sql_factory import SQLFactory , SQLQuery
 from utils import form_generic_response , format_nested_dict
 
 
-router = APIRouter()
+router = APIRouter(prefix="", tags=["device"])
 
-
-@router.post('/wifi',response_description="wifi has been created")
-async def createWifi(wifi:Wifi,db: Session = Depends(get_db)):
-    try:
-        json_compatible_item_data = jsonable_encoder(wifi)
-        print(json_compatible_item_data)
-        add_wifi = SQLQuery.ADD_WIFI
-        wifi = SQLFactory.get_query(add_wifi,json_compatible_item_data)
-        db_res = db.execute(text(textwrap.shorten(wifi, 1e8)))
-        db.commit()
-        return {"message":"wifi added Successfully"}
-    except HTTPException :
-        raise
-    except IntegrityError as e:
-        error_message = str(e.orig)
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail=error_message)
-    except Exception :
-        print(e)
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
-@router.get('/wifi',response_description="get all wifi creds")
-async def get_all_wifi(db: Session = Depends(get_db)):
-    try:
-        get_wifi = SQLQuery.GET_ALL_WIFI
-        wifi = SQLFactory.get_query(get_wifi,{})
-        db_res = db.execute(text(textwrap.shorten(wifi, 1e8)))
-        rows = db_res.fetchall()
-        res = format_nested_dict(rows,db_res)
-        return res
-    except HTTPException :
-        raise
-    except IntegrityError as e:
-        error_message = str(e.orig)
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail=error_message)
-    except Exception :
-        print(e)
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
 @router.get('/device',response_description="get specific device")
 async def get_device(id:str,db: Session = Depends(get_db)):
     try:
@@ -90,7 +52,7 @@ async def get_device(id:str,db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
 
-@router.post("/register", response_description="User has added to Database")
+@router.post("/register", response_description="Device Registration")
 async def addDevice(device:DeviceRegister,db: Session = Depends(get_db)):
     try:
         json_compatible_item_data = jsonable_encoder(device)
@@ -103,6 +65,43 @@ async def addDevice(device:DeviceRegister,db: Session = Depends(get_db)):
         add_device = SQLQuery.ADD_DEVICE
         device = SQLFactory.get_query(add_device,json_compatible_item_data)
         db_res = db.execute(text(textwrap.shorten(device, 1e8)))
+        if(json_compatible_item_data['sensors'] is not None):
+            sensors_labels = list(json_compatible_item_data.get('sensors'))
+            for i in sensors_labels : 
+                if(json_compatible_item_data['sensors'][i] is None):
+                    continue
+                data = {}
+                print(json_compatible_item_data['sensors'][i])
+                data['sensor_group']=i
+                data['value']=json_compatible_item_data['sensors'][i]
+                data['id']=json_compatible_item_data['id']
+                add_sensors = SQLQuery.ADD_SENSORS
+                wifi = SQLFactory.get_query(add_sensors,data)
+                db_res = db.execute(text(textwrap.shorten(wifi, 1e8)))
+        add_fact_group_device = SQLQuery.ADD_FACT_GROUP_DEVICE
+        fact_group = SQLFactory.get_query(add_fact_group_device,json_compatible_item_data)
+        db_res = db.execute(text(textwrap.shorten(fact_group, 1e8)))
+        db.commit()
+        return json_compatible_item_data
+    except HTTPException :
+        raise
+    except IntegrityError as e:
+        error_message = str(e.orig)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail=error_message)
+    except Exception :
+        print(e)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+@router.put("/register", response_description="User has added to Database")
+async def addDevice(device:DeviceRegister,db: Session = Depends(get_db)):
+    try:
+        json_compatible_item_data = jsonable_encoder(device)
+        print(json_compatible_item_data)
+        check_device = SQLQuery.IS_DEVICE_EXISTS
+        is_device_exists = SQLFactory.get_query(check_device,json_compatible_item_data)
+        db_res = db.execute(text(textwrap.shorten(is_device_exists, 1e8))).first()
+        if(db_res==None):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="Device does not exists with this ID")
         if(json_compatible_item_data['sensors'] is not None):
             sensors_labels = list(json_compatible_item_data.get('sensors'))
             for i in sensors_labels : 
