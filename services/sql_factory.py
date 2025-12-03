@@ -40,13 +40,31 @@ class SQLFactory:
     @staticmethod
     def get_query(q: SQLQuery, data):
         if q == SQLQuery.ADD_DEVICE:
-            fields = ["id", "mac_address"]
-            values = [data.get(field, None) for field in fields]
-            quoted_values = [f'"{value}"' if isinstance(value, str) else "NULL" for value in values]
-            values_str = ', '.join(quoted_values)
+            # fields expected: id, mac_address, device_name, lat, long
+            def sql_val(v):
+                if v is None:
+                    return "NULL"
+                if isinstance(v, (int, float)):
+                    return str(v)
+                # escape single quotes in strings
+                return "'" + str(v).replace("'", "''") + "'"
+
+            id_val = sql_val(data.get("id"))
+            mac_val = sql_val(data.get("mac_address"))
+            name_val = sql_val(data.get("device_name"))
+            lat_val = sql_val(data.get("lat"))
+            long_val = sql_val(data.get("long"))
+
+            # INSERT with ON DUPLICATE KEY UPDATE to act as upsert
             return f"""
-            INSERT INTO device (id , mac_address) values ({values_str})
+            INSERT INTO device (`id`, `mac_address`, `device_name`, `lat`, `long`)
+            VALUES ({id_val}, {mac_val}, {name_val}, {lat_val}, {long_val})
+            ON DUPLICATE KEY UPDATE
+                device_name = {name_val},
+                lat = {lat_val},
+                `long` = {long_val};
             """
+
         elif q == SQLQuery.GET_ALL_WIFI:
             return f"""
             select * from wifi ;
@@ -149,34 +167,42 @@ class SQLFactory:
         elif q == SQLQuery.GET_META_DATA:
             return f"""
             WITH LatestSensor AS (
-            SELECT
-                fc.id,
-                ROW_NUMBER() OVER (PARTITION BY fc.sensor_group ORDER BY fc.ts DESC) AS row_num
-            FROM
-                sensor_details fc
-            WHERE
-                fc.device = '{data.get('id')}'
+                SELECT
+                    fc.id,
+                    ROW_NUMBER() OVER (PARTITION BY fc.sensor_group ORDER BY fc.ts DESC) AS row_num
+                FROM
+                    sensor_details fc
+                WHERE
+                    fc.device = '{data.get('id')}'
             ),
             LatestGroup AS (
-            SELECT
-                lg.*,
-                ROW_NUMBER() OVER (ORDER BY lg.ts DESC) AS row_num
-            FROM
-                fact_device_group lg
-            WHERE
-                lg.device = '{data.get('id')}'
+                SELECT
+                    lg.*,
+                    ROW_NUMBER() OVER (ORDER BY lg.ts DESC) AS row_num
+                FROM
+                    fact_device_group lg
+                WHERE
+                    lg.device = '{data.get('id')}'
             )
             SELECT 
-                lg.device_group,lg.device,w.ssid,w.password
+                lg.device_group,
+                lg.device,
+                d.device_name,
+                d.lat,
+                d.`long` AS longitude,
+                w.ssid,
+                w.password
             FROM
                 sensor_details sd
             INNER JOIN
                 LatestGroup lg ON lg.device = sd.device AND lg.row_num = 1
             INNER JOIN
-                wifi w ON w.id = lg.wifi and lg.row_num =1
-            INNER JOIN
                 LatestSensor ls ON ls.id = sd.id AND ls.row_num = 1
-            LIMIT 1 
+            LEFT JOIN
+                wifi w ON w.id = lg.wifi
+            LEFT JOIN
+                device d ON d.id = lg.device
+            LIMIT 1
             """
         elif q == SQLQuery.VERIFY_NODE_SERVER:
             return f"""

@@ -33,6 +33,10 @@ class Sensors(BaseModel):
     Mobile_Board : Optional[str] = None
     Stationary_Board : Optional[str] = None
     Left_Mirror_Board : Optional[str] = None
+
+class Location(BaseModel):
+    lat: float
+    long: float
     
      
 class DeviceRegister(BaseModel):
@@ -40,6 +44,8 @@ class DeviceRegister(BaseModel):
     wifi : Optional[int] = None
     group: Optional[str] = None
     mac_address: str
+    device_name: str                 
+    location: Location 
     sensors: Optional[Sensors] = None
     
 class SensorBrand(BaseModel):
